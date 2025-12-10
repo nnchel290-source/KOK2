@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Кроссбраузерлік және Lazy Loading</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      line-height: 1.6;
+      background-color: black;
+    }
+
+    .image-container {
+      margin-bottom: 50px;
+      min-height: 300px; 
+      text-align: center;
+    }
+
+    img {
+      max-width: 100%;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .warning {
+      color: red;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+
+  <h1 style="color: white;">Кроссбраузерлік localStorage тексеру</h1>
+  <p id="storage-warning" class="warning"></p>
+
+  <h2 style="color: white;">Lazy Loading мысалы</h2>
+
+
+  <div class="image-container">
+    <img data-src="https://avatars.mds.yandex.net/i?id=6cfea451b9e824790e68bd2b4be964bc79ff617a-5429318-images-thumbs&n=13" alt="Сурет 1">
+  </div>
+  <div class="image-container">
+    <img data-src="https://avatars.mds.yandex.net/i?id=1d30c2a99e299d96927573a0bcbdd85a_l-5234615-images-thumbs&n=13" alt="Сурет 2">
+  </div>
+  <div class="image-container">
+    <img data-src="https://via.placeholder.com/800x300?text=Сурет+3" alt="Сурет 3">
+  </div>
+  <div class="image-container">
+    <img data-src="https://via.placeholder.com/800x300?text=Сурет+4" alt="Сурет 4">
+  </div>
+
+  <script>
+    const warningEl = document.getElementById('storage-warning');
+
+    function isLocalStorageSupported() {
+      try {
+        const testKey = '__test__';
+        localStorage.setItem(testKey, testKey);
+        localStorage.removeItem(testKey);
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    if (!isLocalStorageSupported()) {
+      warningEl.textContent = "Сіздің браузеріңіз localStorage API-ын қолдамайды!";
+    }
+
+
+    const images = document.querySelectorAll('img[data-src]');
+
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver((entries, observer) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            const img = entry.target;
+            img.src = img.getAttribute('data-src');
+            img.removeAttribute('data-src');
+            observer.unobserve(img);
+          }
+        });
+      }, {
+        rootMargin: '0px 0px 100px 0px', 
+        threshold: 0.1
+      });
+
+      images.forEach(img => observer.observe(img));
+
+    } else {
+
+      images.forEach(img => img.src = img.getAttribute('data-src'));
+    }
+  </script>
+
+</body>
+</html>
